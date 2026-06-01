@@ -79,10 +79,16 @@ and `preview` servers set the needed headers automatically:
 
 ```
 Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Embedder-Policy: require-corp
+Cross-Origin-Embedder-Policy: credentialless
 ```
 
-Without them, the runtime hangs on its backend handshake and `main.py` never
+`credentialless` (rather than `require-corp`) is deliberate: the pygbag CDN
+serves its runtime without `Cross-Origin-Resource-Policy` headers, so
+`require-corp` would *block* the CPython interpreter (`main.js`). `credentialless`
+keeps the page isolated (so `SharedArrayBuffer` works) while still allowing those
+no-cors cross-origin resources to load.
+
+Without isolation, the runtime hangs on its backend handshake and `main.py` never
 starts (symptom: a `sayHelloToBackendManager` loop in the console, no animation,
 no sound). **GitHub Pages can't set response headers**, so deploying the full
 port there will need the `coi-serviceworker.js` shim (a tiny service worker that

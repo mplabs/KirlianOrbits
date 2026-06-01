@@ -9,7 +9,11 @@ import { defineConfig, type Plugin } from "vite";
 
 const COI_HEADERS = {
   "Cross-Origin-Opener-Policy": "same-origin",
-  "Cross-Origin-Embedder-Policy": "require-corp",
+  // "credentialless" (not "require-corp") so the cross-origin pygbag CDN — which
+  // does not send CORP headers — can still load its no-cors subresources
+  // (cpython main.js, empty.ogg, xterm.css) while the page stays cross-origin
+  // isolated so SharedArrayBuffer is available.
+  "Cross-Origin-Embedder-Policy": "credentialless",
 };
 
 const MARKER = "<!--PYGBAG_LOADER_SLOT-->";
