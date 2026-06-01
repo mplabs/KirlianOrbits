@@ -66,10 +66,27 @@ npm run build        # tsc --noEmit && vite build  ->  dist/
 npm run preview      # serve dist/ locally
 ```
 
-`dist/` is a static site (relative `base`, GitHub-Pages-ready). A small Vite
-plugin in `vite.config.ts` lifts the pygbag loader (a `<script>` whose body is
-Python) out of the HTML before Vite parses it and splices it back verbatim —
-otherwise Vite tries to parse the embedded Python as JavaScript and fails.
+`dist/` is a static site (relative `base`). A small Vite plugin in
+`vite.config.ts` lifts the pygbag loader (a `<script>` whose body is Python) out
+of the HTML before Vite parses it and splices it back verbatim — otherwise Vite
+tries to parse the embedded Python as JavaScript and fails.
+
+### Cross-origin isolation (required)
+
+pygbag's runtime uses `SharedArrayBuffer` (its audio/worker backend), which the
+browser only exposes when the page is **cross-origin isolated**. The Vite `dev`
+and `preview` servers set the needed headers automatically:
+
+```
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
+
+Without them, the runtime hangs on its backend handshake and `main.py` never
+starts (symptom: a `sayHelloToBackendManager` loop in the console, no animation,
+no sound). **GitHub Pages can't set response headers**, so deploying the full
+port there will need the `coi-serviceworker.js` shim (a tiny service worker that
+re-serves the page with these headers) — noted for the deploy phase.
 
 ## What is and isn't verified here
 

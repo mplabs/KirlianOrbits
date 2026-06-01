@@ -7,6 +7,11 @@ import { defineConfig, type Plugin } from "vite";
 //   * copies public/ verbatim (the .apk / .tar.gz / favicon.png).
 // base: "./" keeps every URL relative so it deploys under a GitHub Pages subpath.
 
+const COI_HEADERS = {
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Embedder-Policy": "require-corp",
+};
+
 const MARKER = "<!--PYGBAG_LOADER_SLOT-->";
 const LOADER_RE = /<script\b[^>]*\bid=["']?site["']?[^>]*>[\s\S]*?<\/script>/i;
 
@@ -47,6 +52,13 @@ function pygbagLoader(): Plugin[] {
 export default defineConfig({
   base: "./",
   plugins: [pygbagLoader()],
+  // pygbag's runtime uses SharedArrayBuffer (audio/worker backend), which the
+  // browser only exposes when the page is "cross-origin isolated". Without these
+  // headers the backend handshake spins forever and main.py never starts.
+  // (This is the same config pygbag runs under on itch.io; its CDN serves the
+  // matching CORP/CORS headers.)
+  server: { headers: COI_HEADERS },
+  preview: { headers: COI_HEADERS },
   build: {
     outDir: "dist",
     emptyOutDir: true,
