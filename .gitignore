@@ -1,0 +1,12 @@
+# Python / pygbag build artifacts
+spike/build/
+__pycache__/
+*.pyc
+
+# Node / Vite (web spike)
+web/node_modules/
+web/dist/
+
+# Misc
+*.log
+.DS_Store
